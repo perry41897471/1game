@@ -1,7 +1,7 @@
 /**
  * 遊戲核心模組
  * 管理遊戲狀態機（start / playing / paused / result）、題目進度、
- * 作答鎖定、計分運算、滑鼠左鍵點擊與空白鍵暫停邏輯。
+ * 作答鎖定、計分與階級運算、滑鼠左鍵點擊與空白鍵暫停邏輯。
  */
 (function () {
   "use strict";
@@ -20,6 +20,19 @@
 
   // 每題專屬溫馨衛教小插圖（純 SVG，無外部相依）
   var ILLUSTRATIONS = {
+    hair:
+      '<svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<circle cx="40" cy="40" r="18" fill="#8C6258"/>' +
+      '<circle cx="40" cy="43" r="13" fill="#FFE0CC"/>' +
+      '<path d="M26 38C26 28 33 22 42 22C49 22 54 27 54 36C48 31 35 31 26 38Z" fill="#8C6258"/>' +
+      '<circle cx="35" cy="43" r="1.8" fill="#58352B"/>' +
+      '<circle cx="45" cy="43" r="1.8" fill="#58352B"/>' +
+      '<path d="M37 48C38.5 49.5 41.5 49.5 43 48" stroke="#D16B7A" stroke-width="2" stroke-linecap="round"/>' +
+      '<circle cx="24" cy="24" r="6" fill="#FFFFFF" stroke="#85C7EB" stroke-width="2"/>' +
+      '<circle cx="33" cy="18" r="4.5" fill="#FFFFFF" stroke="#85C7EB" stroke-width="2"/>' +
+      '<circle cx="53" cy="22" r="5.5" fill="#FFFFFF" stroke="#85C7EB" stroke-width="2"/>' +
+      '<path d="M58 45L64 41M60 51L67 50" stroke="#F49DB2" stroke-width="2.4" stroke-linecap="round"/>' +
+      "</svg>",
     bath:
       '<svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">' +
       '<path d="M52 14C58 14 63 19 63 25V33" stroke="#8C6258" stroke-width="3.5" stroke-linecap="round"/>' +
@@ -31,25 +44,6 @@
       '<circle cx="53" cy="54" r="9" fill="#FFFFFF" stroke="#E5A2B4" stroke-width="2"/>' +
       '<circle cx="40" cy="49" r="5" fill="#FFF2F5"/>' +
       "</svg>",
-    diet:
-      '<svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-      '<path d="M16 40H64C64 53.255 53.255 64 40 64C26.745 64 16 53.255 16 40Z" fill="#FFFDF9" stroke="#8C6258" stroke-width="2.8"/>' +
-      '<path d="M22 40C22 33 29 28 40 28C51 28 58 33 58 40" fill="#FBD28D" stroke="#8C6258" stroke-width="2.5"/>' +
-      '<circle cx="32" cy="37" r="4.5" fill="#77B96C" stroke="#538D49" stroke-width="1.8"/>' +
-      '<circle cx="46" cy="36" r="4.5" fill="#EB716C" stroke="#B64945" stroke-width="1.8"/>' +
-      '<ellipse cx="40" cy="39" rx="5.5" ry="3.5" fill="#FFF3D6" stroke="#C59142" stroke-width="1.5"/>' +
-      '<path d="M26 64H54" stroke="#8C6258" stroke-width="3" stroke-linecap="round"/>' +
-      '<path d="M32 21C32 18 34 16 34 14M40 20C40 17 42 15 42 13M48 21C48 18 50 16 50 14" stroke="#E99282" stroke-width="2.4" stroke-linecap="round"/>' +
-      "</svg>",
-    activity:
-      '<svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-      '<circle cx="41" cy="20" r="8" fill="#FFE0CC" stroke="#8C6258" stroke-width="2.5"/>' +
-      '<path d="M33 20C33 15.5 36.5 12 41 12C45.5 12 49 15.5 49 20" fill="#8C6258"/>' +
-      '<path d="M36 30C36 28.343 37.343 27 39 27H43C44.657 27 46 28.343 46 30V46H36V30Z" fill="#F48AA4" stroke="#8C6258" stroke-width="2.4"/>' +
-      '<path d="M36 32L24 39M46 32L57 26" stroke="#8C6258" stroke-width="3" stroke-linecap="round"/>' +
-      '<path d="M38 46L30 63M44 46L52 63" stroke="#8C6258" stroke-width="3.2" stroke-linecap="round"/>' +
-      '<path d="M18 54C20 51 22 51 24 54M56 54C58 51 60 51 62 54" stroke="#78B86D" stroke-width="2.4" stroke-linecap="round"/>' +
-      "</svg>",
     teeth:
       '<svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">' +
       '<path d="M27 25C27 19.5 31.5 16 36 16C38 16 39.5 17 40 18.2C40.5 17 42 16 44 16C48.5 16 53 19.5 53 25C53 33 49.5 45 46.5 49C45 51 43 49 42 44C41.5 41.5 40.8 40 40 40C39.2 40 38.5 41.5 38 44C37 49 35 51 33.5 49C30.5 45 27 33 27 25Z" fill="#FFFFFF" stroke="#8C6258" stroke-width="2.5"/>' +
@@ -57,6 +51,20 @@
       '<rect x="44" y="51" width="14" height="8" rx="2" fill="#FFF7FA" stroke="#8C6258" stroke-width="2"/>' +
       '<path d="M48 51V59M52 51V59" stroke="#D9A7B5" stroke-width="1.6"/>' +
       '<path d="M58 20L60 24L64 26L60 28L58 32L56 28L52 26L56 24L58 20Z" fill="#F7C24B"/>' +
+      "</svg>",
+    face:
+      '<svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<circle cx="40" cy="40" r="19" fill="#FFE0CC" stroke="#8C6258" stroke-width="2.5"/>' +
+      '<circle cx="33" cy="38" r="2" fill="#58352B"/>' +
+      '<circle cx="47" cy="38" r="2" fill="#58352B"/>' +
+      '<circle cx="29" cy="43" r="3" fill="#F5A6A6" opacity="0.7"/>' +
+      '<circle cx="51" cy="43" r="3" fill="#F5A6A6" opacity="0.7"/>' +
+      '<path d="M36 45C38 47.5 42 47.5 44 45" stroke="#8C6258" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="M21 28C21 22 25 18 30 18C27 22 27 26 21 28Z" fill="#7AC3EE"/>' +
+      '<path d="M59 28C59 22 55 18 50 18C53 22 53 26 59 28Z" fill="#7AC3EE"/>' +
+      '<path d="M22 56C25 53 31 53 33 58C29 61 24 60 22 56Z" fill="#FFFFFF" stroke="#E5A2B4" stroke-width="1.8"/>' +
+      '<path d="M58 56C55 53 49 53 47 58C51 61 56 60 58 56Z" fill="#FFFFFF" stroke="#E5A2B4" stroke-width="1.8"/>' +
+      '<path d="M62 16L63.5 19.5L67 21L63.5 22.5L62 26L60.5 22.5L57 21L60.5 19.5L62 16Z" fill="#F7C24B"/>' +
       "</svg>"
   };
 
@@ -86,6 +94,9 @@
     answerControls: document.getElementById("answer-controls"),
     nextControls: document.getElementById("next-controls"),
     finalScore: document.getElementById("final-score"),
+    resultRankIcon: document.getElementById("result-rank-icon"),
+    resultRankTitle: document.getElementById("result-rank-title"),
+    rankLadder: document.getElementById("rank-ladder"),
     finalCorrectCount: document.getElementById("final-correct-count"),
     resultComment: document.getElementById("result-comment"),
     shareFeedback: document.getElementById("share-feedback"),
@@ -201,17 +212,59 @@
     el.nextControls.hidden = false;
   }
 
+  function getRankByScore(score) {
+    var ranks = DATA.ranks || [];
+    var matched = ranks[0] || { minScore: 0, icon: "🌱", title: "月子新手" };
+    for (var i = 0; i < ranks.length; i += 1) {
+      if (score >= ranks[i].minScore) {
+        matched = ranks[i];
+      }
+    }
+    return matched;
+  }
+
+  function renderRankLadder(currentRank) {
+    var ranks = DATA.ranks || [];
+    el.rankLadder.innerHTML = "";
+    for (var i = 0; i < ranks.length; i += 1) {
+      var tier = ranks[i];
+      var item = document.createElement("div");
+      item.className = "rank-tier" + (tier.minScore === currentRank.minScore ? " is-current" : "");
+
+      var scoreEl = document.createElement("span");
+      scoreEl.className = "rank-tier-score";
+      scoreEl.textContent = tier.minScore + "分";
+
+      var iconEl = document.createElement("span");
+      iconEl.className = "rank-tier-icon";
+      iconEl.setAttribute("aria-hidden", "true");
+      iconEl.textContent = tier.icon;
+
+      var titleEl = document.createElement("span");
+      titleEl.className = "rank-tier-title";
+      titleEl.textContent = tier.title;
+
+      item.appendChild(scoreEl);
+      item.appendChild(iconEl);
+      item.appendChild(titleEl);
+      el.rankLadder.appendChild(item);
+    }
+  }
+
   function getResultComment(score) {
     if (score === 100) {
-      return "太厲害了！滿分破關，您已經是產後照護觀念滿點的迷思破解達人！";
+      return "太厲害了！滿分晉升「月子知識王」，產後清潔與照護迷思全都難不倒您！";
     }
     if (score >= 75) {
-      return "表現很棒喔！大多數坐月子迷思都難不倒您，再複習一題就滿分了！";
+      return "表現很棒喔！榮獲「月子高手」稱號，再複習一題就能成為知識王！";
     }
     if (score >= 50) {
-      return "不錯的開始！透過剛剛的解析，相信您和家人都更了解正確的產後照護方式。";
+      return "恭喜成為「月子達人」！透過剛剛的解析，相信您對產後日常清潔更有信心了。";
     }
-    return "別氣餒！很多傳統迷思大家常聽說，現在學會正確做法正是時候，歡迎再挑戰一次！";
+    if (score >= 25) {
+      return "恭喜成為「月子學徒」！已經掌握正確方向囉，歡迎再挑戰一次拿更高階級！";
+    }
+    return "歡迎加入「月子新手」行列！很多傳統禁忌大家都聽過，現在學會正確清潔做法正是時候！";
   }
 
   function showResult() {
@@ -219,7 +272,12 @@
     el.pauseOverlay.hidden = true;
     updatePauseHintVisibility();
 
+    var rank = getRankByScore(state.score);
     el.finalScore.textContent = String(state.score);
+    el.resultRankIcon.textContent = rank.icon;
+    el.resultRankTitle.textContent = rank.title;
+    renderRankLadder(rank);
+
     el.finalCorrectCount.textContent =
       "答對 " + state.correctCount + " / " + DATA.questions.length + " 題";
     el.resultComment.textContent = getResultComment(state.score);
@@ -271,12 +329,17 @@
   }
 
   function shareToFacebook() {
+    var rank = getRankByScore(state.score);
     var shareMessage =
       "我在《" +
       DATA.title +
       "》獲得了 " +
       state.score +
-      " 分（答對 " +
+      " 分（" +
+      rank.icon +
+      " " +
+      rank.title +
+      "，答對 " +
       state.correctCount +
       "/" +
       DATA.questions.length +

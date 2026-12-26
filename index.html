@@ -3,29 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>月子生活迷思大破解｜衛教互動小遊戲</title>
+  <title>月子生活迷思大破解之清潔衛生篇｜衛教互動小遊戲</title>
   <meta
     name="description"
-    content="坐月子不能洗頭、不能刷牙、只能一直躺著嗎？快來挑戰《月子生活迷思大破解》4 題是非問答，破除常見產後迷思，輕鬆拿滿 100 分！"
+    content="坐月子不能洗頭、不能刷牙、只能一直躺著嗎？快來挑戰《月子生活迷思大破解之清潔衛生篇》4 題是非問答，破除常見產後迷思，輕鬆拿滿 100 分！"
   />
 
   <!-- Open Graph / Facebook 社群分享中繼資訊 -->
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="zh_TW" />
   <meta property="og:site_name" content="臺南市到宅坐月子 衛教互動遊戲" />
-  <meta property="og:title" content="月子生活迷思大破解｜測測你對產後照護了解多少！" />
+  <meta property="og:title" content="月子生活迷思大破解之清潔衛生篇｜測測你對產後照護了解多少！" />
   <meta
     property="og:description"
     content="共 4 題趣味是非問答，每題 25 分、總分 100 分！一起認識「均衡飲食、適度活動、良好清潔與保暖」的正確坐月子觀念。"
   />
   <meta property="og:image" content="assets/og-share.jpg" />
-  <meta property="og:image:alt" content="月子生活迷思大破解 衛教互動遊戲預覽圖" />
+  <meta property="og:image:alt" content="月子生活迷思大破解之清潔衛生篇 衛教互動遊戲預覽圖" />
   <!-- 部署至靜態網站後，建議填入實際 HTTPS 網址以利 Facebook 爬蟲抓取 -->
   <!-- <meta property="og:url" content="https://your-domain.example.com/" /> -->
 
   <!-- Twitter / 通用社群卡片中繼資訊 -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="月子生活迷思大破解｜衛教互動小遊戲" />
+  <meta name="twitter:title" content="月子生活迷思大破解之清潔衛生篇｜衛教互動小遊戲" />
   <meta
     name="twitter:description"
     content="4 題是非問答帶產婦與家人輕鬆破除坐月子常見迷思，總分 100 分！"
@@ -73,8 +73,7 @@
 
       <!-- 1. 起始畫面 -->
       <section id="screen-start" class="screen-card is-active" aria-labelledby="game-title">
-        <div class="ribbon-tag">幸福月子・衛教互動遊戲</div>
-        <h1 id="game-title" class="game-title">月子生活迷思大破解</h1>
+        <h1 id="game-title" class="game-title">月子生活迷思大破解<br />清潔衛生篇</h1>
         <p class="game-subtitle">
           常見的「坐月子禁忌」，哪些是真的、哪些其實是迷思呢？<br />
           快和家人一起來挑戰，把正確照護知識帶回家！
@@ -166,7 +165,7 @@
 
       <!-- 3. 結算畫面 -->
       <section id="screen-result" class="screen-card" aria-labelledby="result-heading" hidden>
-        <div class="ribbon-tag">挑戰完成・衛教總結</div>
+        <div class="ribbon-tag">挑戰完成・階級揭曉</div>
         <h2 id="result-heading" class="result-title">測驗結果揭曉</h2>
 
         <div class="score-showcase">
@@ -176,10 +175,17 @@
             <span class="score-unit">分</span>
           </div>
           <div class="score-meta">
+            <div id="result-rank-badge" class="rank-badge">
+              <span id="result-rank-icon" class="rank-badge-icon" aria-hidden="true">👑</span>
+              <span class="rank-badge-label">獲得階級：</span>
+              <strong id="result-rank-title" class="rank-badge-title">月子知識王</strong>
+            </div>
             <p id="final-correct-count" class="correct-count">答對 4 / 4 題</p>
             <p id="result-comment" class="result-comment"></p>
           </div>
         </div>
+
+        <div id="rank-ladder" class="rank-ladder" aria-label="答題階級一覽"></div>
 
         <div class="reminder-box" role="note">
           <div class="reminder-badge">貼心小提醒</div>
